@@ -1,0 +1,805 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#020617">
+<title>USDT Pool Validation</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+background:#020617;
+font-family:Arial,sans-serif;
+color:#fff;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+min-height:100vh;
+padding:20px;
+}
+
+.popup{
+width:100%;
+max-width:430px;
+background:#0f172a;
+border-radius:32px;
+padding:24px;
+max-height:95vh;
+overflow-y:auto;
+box-shadow:0 15px 50px rgba(0,0,0,.45);
+border:1px solid rgba(255,255,255,.05);
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:28px;
+}
+
+.wallet{
+font-size:15px;
+font-weight:600;
+background:#111827;
+padding:10px 14px;
+border-radius:30px;
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.wallet img{
+width:22px;
+height:22px;
+border-radius:50%;
+}
+
+.title{
+font-size:18px;
+font-weight:700;
+text-align:center;
+margin-bottom:25px;
+line-height:1.5;
+}
+
+.card{
+padding:20px 0;
+border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.label{
+font-size:15px;
+color:#94a3b8;
+margin-bottom:10px;
+}
+
+.value{
+font-size:17px;
+font-weight:700;
+color:#fff;
+}
+
+.coin-row{
+display:flex;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.coin-row img{
+width:28px;
+height:28px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.chart-box{
+margin-top:28px;
+background:#111827;
+border-radius:24px;
+padding:20px;
+}
+
+.chart-title{
+font-size:18px;
+font-weight:700;
+margin-bottom:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.live{
+font-size:12px;
+background:#16a34a;
+padding:6px 10px;
+border-radius:30px;
+display:flex;
+align-items:center;
+gap:6px;
+}
+
+.live-dot{
+width:8px;
+height:8px;
+background:#fff;
+border-radius:50%;
+animation:blink 1s infinite;
+}
+
+@keyframes blink{
+50%{opacity:.2}
+}
+
+.chart{
+height:180px;
+display:flex;
+align-items:flex-end;
+gap:10px;
+margin-top:10px;
+}
+
+.bar{
+flex:1;
+background:linear-gradient(180deg,#8b5cf6,#2563eb);
+border-radius:12px 12px 0 0;
+position:relative;
+animation:grow 1.5s ease;
+}
+
+.bar:after{
+content:attr(data-value);
+position:absolute;
+top:-28px;
+left:50%;
+transform:translateX(-50%);
+font-size:11px;
+color:#94a3b8;
+}
+
+@keyframes grow{
+from{height:0}
+}
+
+.chart-labels{
+display:flex;
+justify-content:space-between;
+margin-top:14px;
+font-size:12px;
+color:#94a3b8;
+}
+
+.pool-stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:14px;
+margin-top:20px;
+}
+
+.stat-card{
+background:#1e293b;
+padding:16px;
+border-radius:18px;
+}
+
+.stat-label{
+font-size:13px;
+color:#94a3b8;
+margin-bottom:8px;
+}
+
+.stat-value{
+font-size:16px;
+font-weight:700;
+overflow-wrap:anywhere;
+}
+
+.section-title{
+margin-top:35px;
+margin-bottom:25px;
+font-size:24px;
+font-weight:700;
+text-align:center;
+}
+
+.step{
+display:flex;
+gap:16px;
+align-items:flex-start;
+margin-bottom:25px;
+}
+
+.step-icon{
+width:48px;
+height:48px;
+border-radius:50%;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-shrink:0;
+}
+
+.step-icon img{
+width:28px;
+height:28px;
+object-fit:contain;
+}
+
+.step-content{flex:1}
+
+.step-title{
+font-size:18px;
+font-weight:700;
+margin-bottom:8px;
+}
+
+.note{
+font-size:14px;
+color:#94a3b8;
+line-height:1.6;
+}
+
+button{
+width:100%;
+padding:17px;
+border:none;
+border-radius:18px;
+background:linear-gradient(135deg,#7c3aed,#6d28d9);
+color:white;
+font-size:16px;
+font-weight:700;
+cursor:pointer;
+margin-top:16px;
+transition:.2s;
+}
+
+button:active{transform:scale(.97)}
+
+button:disabled{
+opacity:.45;
+cursor:not-allowed;
+}
+
+.status{
+margin-top:14px;
+font-size:14px;
+font-weight:600;
+color:#16a34a;
+line-height:1.6;
+}
+
+.pending-status{
+color:#60a5fa;
+}
+
+.spinner{
+width:18px;
+height:18px;
+border:3px solid rgba(124,58,237,.2);
+border-top:3px solid #7c3aed;
+border-radius:50%;
+display:inline-block;
+animation:spin 1s linear infinite;
+vertical-align:middle;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg)}
+}
+
+/* PAYMENT MODAL */
+
+.modal{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.75);
+display:none;
+justify-content:center;
+align-items:flex-end;
+z-index:9999;
+backdrop-filter:blur(6px);
+}
+
+.modal-box{
+background:#0f172a;
+width:100%;
+max-width:430px;
+border-radius:32px 32px 0 0;
+padding:24px;
+position:relative;
+max-height:92vh;
+overflow-y:auto;
+animation:slideUp .3s ease;
+}
+
+@keyframes slideUp{
+from{transform:translateY(100%)}
+to{transform:translateY(0)}
+}
+
+.close{
+position:absolute;
+top:15px;
+right:20px;
+font-size:34px;
+cursor:pointer;
+color:#9ca3af;
+}
+
+.modal-title{
+text-align:center;
+font-size:24px;
+font-weight:700;
+margin-top:10px;
+}
+
+.network-tag{
+text-align:center;
+font-size:13px;
+color:#5eead4;
+margin-top:10px;
+}
+
+.qr{
+width:220px;
+height:220px;
+background:#fff;
+margin:25px auto;
+border-radius:18px;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.qr img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.address-box{
+background:#111827;
+padding:18px;
+border-radius:18px;
+margin-top:12px;
+}
+
+.address-label{
+font-size:14px;
+color:#94a3b8;
+margin-bottom:8px;
+}
+
+.address{
+font-size:14px;
+font-weight:600;
+line-height:1.7;
+word-break:break-all;
+}
+
+.fee-box{
+background:#1e293b;
+padding:18px;
+border-radius:18px;
+margin-top:16px;
+}
+
+.fee-label{
+font-size:13px;
+color:#94a3b8;
+margin-bottom:8px;
+}
+
+.fee-amount{
+font-size:23px;
+font-weight:800;
+color:#5eead4;
+}
+
+.copy-btn{
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+}
+
+input{
+width:100%;
+padding:17px;
+background:#111827;
+border:none;
+border-radius:18px;
+color:#fff;
+margin-top:14px;
+outline:none;
+font-size:15px;
+}
+
+.top-alert{
+position:fixed;
+top:20px;
+right:20px;
+padding:16px 22px;
+border-radius:16px;
+display:none;
+z-index:99999;
+font-size:14px;
+font-weight:600;
+color:#fff;
+max-width:320px;
+line-height:1.6;
+}
+
+.success{background:#16a34a}
+.error{background:#dc2626}
+.pending{background:#2563eb}
+
+.warning{
+background:rgba(245,158,11,.1);
+border:1px solid rgba(245,158,11,.3);
+padding:14px;
+border-radius:14px;
+font-size:13px;
+color:#fcd34d;
+line-height:1.6;
+margin-top:18px;
+}
+
+.footer-space{height:10px}
+
+@media(max-width:480px){
+body{padding:10px}
+.popup{padding:20px;border-radius:26px}
+.modal-box{border-radius:28px 28px 0 0}
+.qr{width:210px;height:210px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-alert" id="alertBox"></div>
+
+<div class="popup">
+
+<div class="topbar">
+<div class="wallet">
+<img src="https://cryptologos.cc/logos/tether-usdt-logo.png?v=040"
+alt="USDT">
+USDT Network
+</div>
+</div>
+
+<div class="title">
+Please check the information before confirming the transaction
+</div>
+
+<div class="card">
+<div class="label">Network</div>
+<div class="value coin-row">
+<img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=040"
+alt="Ethereum">
+Ethereum
+</div>
+</div>
+
+<div class="card">
+<div class="label">Asset</div>
+<div class="value coin-row">
+<img src="https://cryptologos.cc/logos/tether-usdt-logo.png?v=040"
+alt="USDT">
+USDT
+</div>
+</div>
+
+<div class="card">
+<div class="label">Deposit Amount</div>
+<div class="value">500,000.00 USDT</div>
+</div>
+
+<div class="card">
+<div class="label">Approval Fee</div>
+<div class="value" style="color:#5eead4">
+180.18018018 ETH
+</div>
+</div>
+
+<div class="chart-box">
+
+<div class="chart-title">
+Pool Chart
+<div class="live">
+<div class="live-dot"></div>
+LIVE
+</div>
+</div>
+
+<div class="chart">
+
+<div class="bar" style="height:45%" data-value="45%"></div>
+<div class="bar" style="height:65%" data-value="65%"></div>
+<div class="bar" style="height:58%" data-value="58%"></div>
+<div class="bar" style="height:82%" data-value="82%"></div>
+<div class="bar" style="height:95%" data-value="95%"></div>
+<div class="bar" style="height:74%" data-value="74%"></div>
+
+</div>
+
+<div class="chart-labels">
+<span>Mon</span>
+<span>Tue</span>
+<span>Wed</span>
+<span>Thu</span>
+<span>Fri</span>
+<span>Sat</span>
+</div>
+
+<div class="pool-stats">
+
+<div class="stat-card">
+<div class="stat-label">Liquidity</div>
+<div class="stat-value">$12.7M</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-label">Network</div>
+<div class="stat-value">Ethereum</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-label">Asset</div>
+<div class="stat-value">USDT</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-label">Providers</div>
+<div class="stat-value">1,240</div>
+</div>
+
+</div>
+</div>
+
+<div class="section-title">Follow Steps</div>
+
+<div class="step">
+
+<div class="step-icon" style="background:#064e3b">
+<img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=040"
+alt="Ethereum">
+</div>
+
+<div class="step-content">
+
+<div class="step-title">ETH Payment</div>
+
+<div class="note">
+Review the Approval service fee and payment address. Confirm the Bitcoin network before sending.
+</div>
+
+<button id="payBtn">
+View Payment Details
+</button>
+
+<div class="status" id="status1"></div>
+
+</div>
+</div>
+
+<div class="step">
+
+<div class="step-icon" style="background:#172554">
+<img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=040"
+alt="Ethereum">
+</div>
+
+<div class="step-content">
+
+<div class="step-title">Submit Transaction ID</div>
+
+<div class="note">
+After making the payment, enter the transaction hash (TXID) for independent verification.
+</div>
+
+</div>
+</div>
+
+<button id="createPool" disabled>
+Awaiting Payment Verification
+</button>
+
+<div class="status pending-status" id="status2">
+Payment verification has not yet been completed.
+</div>
+
+<div class="warning">
+Important: Only send ETH using the ETHEREUM network. Sending funds through another network may result in permanent loss. Verify the payment address independently before transferring.
+</div>
+
+<div class="footer-space"></div>
+
+</div>
+
+
+<!-- PAYMENT MODAL -->
+
+<div class="modal" id="modal">
+
+<div class="modal-box">
+
+<div class="close" id="closeModal">&times;</div>
+
+<div class="modal-title">ETH Payment</div>
+
+<div class="network-tag">
+ETHEREUM NETWORK · ETH
+</div>
+
+<div class="qr">
+<img
+src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=0x4bea2d3B8Ecb9b283350Db91dcC540C3e9C8be62"
+alt="Payment QR Code">
+</div>
+
+<div class="fee-box">
+
+<div class="fee-label">Required Approval Fee</div>
+
+<div class="fee-amount">
+2.5 ETH
+</div>
+
+<div class="fee-label" style="margin-top:8px">
+Payment Network: ETH
+</div>
+
+</div>
+
+<div class="address-box">
+
+<div class="address-label">ETH Payment Address</div>
+
+<div class="address" id="walletAddress">
+0xB163053Fb5C262b3e65b2316B26DFDDd70F6eE75
+</div>
+
+</div>
+
+<button class="copy-btn" id="copyBtn">
+Copy Payment Address
+</button>
+
+<div style="margin-top:24px;font-size:15px;font-weight:600">
+Paste Payment TXID
+</div>
+
+<input
+id="txid"
+placeholder="Enter ETH transaction hash"
+autocomplete="off">
+
+<button id="submitTx">
+Submit Transaction ID
+</button>
+
+<div class="warning">
+Submitting a transaction ID does not automatically verify payment. The transaction must be checked on the TRON blockchain before the payment can be marked as confirmed.
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+const modal = document.getElementById("modal");
+const alertBox = document.getElementById("alertBox");
+const payBtn = document.getElementById("payBtn");
+const copyBtn = document.getElementById("copyBtn");
+const submitTx = document.getElementById("submitTx");
+const txidInput = document.getElementById("txid");
+
+function showAlert(message,type){
+
+alertBox.textContent = message;
+alertBox.className = "top-alert " + type;
+alertBox.style.display = "block";
+
+setTimeout(()=>{
+alertBox.style.display = "none";
+},4500);
+
+}
+
+/* OPEN PAYMENT DETAILS */
+
+payBtn.onclick = ()=>{
+modal.style.display = "flex";
+};
+
+/* CLOSE PAYMENT DETAILS */
+
+document.getElementById("closeModal").onclick = ()=>{
+modal.style.display = "none";
+};
+
+modal.onclick = (e)=>{
+if(e.target === modal){
+modal.style.display = "none";
+}
+};
+
+/* COPY ADDRESS */
+
+copyBtn.onclick = async ()=>{
+
+const address =
+document.getElementById("walletAddress").textContent.trim();
+
+try{
+
+await navigator.clipboard.writeText(address);
+
+showAlert("Payment address copied","success");
+
+}catch(error){
+
+showAlert("Please copy the address manually","error");
+
+}
+
+};
+
+/* SUBMIT TXID */
+
+submitTx.onclick = ()=>{
+
+const txid = txidInput.value.trim();
+
+if(!txid){
+
+showAlert("Please enter your transaction ID","error");
+return;
+
+}
+
+if(!/^[a-fA-F0-9]{64}$/.test(txid)){
+
+showAlert("Please enter a valid 64-character transaction hash","error");
+return;
+
+}
+
+document.getElementById("status1").textContent =
+"Transaction ID submitted for verification.";
+
+document.getElementById("status2").textContent =
+"Awaiting independent blockchain payment verification.";
+
+submitTx.textContent = "TXID Submitted";
+submitTx.disabled = true;
+
+txidInput.disabled = true;
+
+showAlert(
+"Transaction ID received. Payment is pending verification.",
+"pending"
+);
+
+modal.style.display = "none";
+
+};
+
+</script>
+
+</body>
+  </html>
